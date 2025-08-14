@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Monitoring Antares</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      background: #f4f6f9;
+      text-align: center;
+      padding: 30px;
+    }
+    h1 {
+      color: #2c3e50;
+    }
+    #data-box {
+      margin-top: 20px;
+      padding: 20px;
+      border-radius: 10px;
+      background: #fff;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+      display: inline-block;
+      text-align: left;
+    }
+    .value {
+      font-size: 20px;
+      color: #16a085;
+    }
+  </style>
+</head>
+<body>
+  <h1>🌱 Monitoring Data dari Antares</h1>
+  <div id="data-box">
+    <p><b>Suhu:</b> <span class="value" id="suhu">-</span></p>
+    <p><b>Kelembapan:</b> <span class="value" id="kelembapan">-</span></p>
+    <p><b>Waktu Update:</b> <span class="value" id="waktu">-</span></p>
+  </div>
+
+  <script>
+    const API_KEY = "6ffbda46c03efc11:e2af39fb5fb8d13e"; 
+    const APP_NAME = "ddfsdfs "; 
+    const DEVICE_NAME = "ESP32-dht22";
+    const CONTAINER = "Data"; 
+
+    async function getData() {
+      const url = `https://platform.antares.id:8443/~/antares-cse/antares-id/${APP_NAME}/${DEVICE_NAME}/${CONTAINER}/la`;
+
+      try {
+        const response = await fetch(url, {
+          headers: {
+            "X-M2M-Origin": API_KEY,
+            "Accept": "application/json"
+          }
+        });
+
+        if (!response.ok) {
+          throw new Error("HTTP error! status: " + response.status);
+        }
+
+        const result = await response.json();
+        // Data sensor biasanya ada di result["m2m:cin"].con
+        const payload = JSON.parse(result["m2m:cin"].con);
+
+        document.getElementById("suhu").innerText = payload.temperature || "-";
+        document.getElementById("kelembapan").innerText = payload.humidity || "-";
+        document.getElementById("waktu").innerText = result["m2m:cin"].ct;
+      } catch (err) {
+        console.error("❌ Gagal ambil data:", err);
+      }
+    }
+
+    // Panggil pertama kali
+    getData();
+    // Refresh tiap 10 detik
+    setInterval(getData, 10000);
+  </script>
+</body>
+</html>
